@@ -23,7 +23,7 @@ LAST_SUBMISSION_FILE = "last_submissions.json"
 
 if os.path.exists(USERS_FILE):
     with open(USERS_FILE, "r") as f:
-        CODEFORCES_USERS = json.load(f)  # {discord_user_id: handle}
+        CODEFORCES_USERS = json.load(f)  
 else:
     CODEFORCES_USERS = {}
 
@@ -75,10 +75,8 @@ async def unregister(ctx):
         await ctx.send("❌akun Codeforces belum terdaftar.")
         return
 
-    # Hapus handle dari dictionary
     handle = CODEFORCES_USERS.pop(user_id)
 
-    # Simpan perubahan ke file
     try:
         with open(USERS_FILE, "w", encoding="utf-8") as f:
             json.dump(CODEFORCES_USERS, f, indent=4, ensure_ascii=False)
@@ -104,11 +102,9 @@ async def soal(ctx, rating: int = None, *, tags: str = None):
 
     problems = response['result']['problems']
 
-    # Filter by rating if provided
     if rating:
         problems = [p for p in problems if 'rating' in p and p['rating'] == rating]
 
-    # Filter by tags using OR logic
     if tags:
         tag_list = [t.strip().lower() for t in tags.split(',')]
         problems = [
@@ -116,8 +112,7 @@ async def soal(ctx, rating: int = None, *, tags: str = None):
             if 'tags' in p and any(tag in [x.lower() for x in p['tags']] for tag in tag_list)
         ]
 
-    # Filter only "newish" problems based on contestId
-    NEWEST_CONTEST_ID = 1000  # ubah sesuai keinginan
+    NEWEST_CONTEST_ID = 1000 
     problems = [p for p in problems if p.get('contestId', 0) >= NEWEST_CONTEST_ID]
 
     if not problems:
@@ -170,8 +165,8 @@ async def check_submissions():
                     f"Verdict: {verdict}"
                 )
 
-    # Save last_submission_ids to file so it persists after reboot
     with open(LAST_SUBMISSION_FILE, "w") as f:
         json.dump(last_submission_ids, f, indent=4)
+
 
 bot.run(token, log_handler=handler, log_level=logging.DEBUG)
